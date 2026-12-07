@@ -1,0 +1,180 @@
+package jade;
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.io.*;
+public class pre {
+	
+    static ArrayList<String> records = new ArrayList<>();
+    static Scanner input = new Scanner(System.in);
+
+    static final String FILE_NAME = "records.txt";
+
+    // LOAD RECORDS FROM FILE
+    public static void loadRecords() {
+        try {
+            BufferedReader reader =
+                new BufferedReader(new FileReader(FILE_NAME));
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                records.add(line);
+            }
+
+            reader.close();
+
+        } catch (IOException e) {
+            System.out.println("No existing records found.");
+        }
+    }
+
+    // SAVE RECORDS TO FILE
+    public static void saveRecords() {
+        try {
+            BufferedWriter writer =
+                new BufferedWriter(new FileWriter(FILE_NAME));
+
+            for (String record : records) {
+                writer.write(record);
+                writer.newLine();
+            }
+
+            writer.close();
+
+        } catch (IOException e) {
+            System.out.println("Error saving records.");
+        }
+    }
+
+    // ADD NEW RECORD
+    public static void addRecord() {
+
+        System.out.print("Enter Student ID: ");
+        String id = input.nextLine();
+
+        System.out.print("Enter Student Name: ");
+        String name = input.nextLine();
+
+        System.out.print("Enter Course: ");
+        String course = input.nextLine();
+
+        String record = id + " | " + name + " | " + course;
+
+        records.add(record);
+
+        saveRecords();
+
+        System.out.println("\nRecord added successfully!");
+    }
+
+    // VIEW ALL RECORDS
+    public static void viewRecords() {
+
+        System.out.println("\n===== STUDENT RECORDS =====");
+
+        if (records.isEmpty()) {
+            System.out.println("No records available.");
+        } else {
+            for (String record : records) {
+                System.out.println(record);
+            }
+        }
+    }
+
+    // SEARCH RECORD
+    public static void searchRecord() {
+
+        System.out.print("Enter Student ID to search: ");
+        String searchID = input.nextLine();
+
+        boolean found = false;
+
+        for (String record : records) {
+
+            String[] data = record.split(" \\| ");
+
+            if (data[0].equalsIgnoreCase(searchID)) {
+                System.out.println("\nRecord Found!");
+                System.out.println("ID: " + data[0]);
+                System.out.println("Name: " + data[1]);
+                System.out.println("Course: " + data[2]);
+
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            System.out.println("Record not found.");
+        }
+    }
+
+    // SUMMARY
+    public static void summary() {
+
+        System.out.println("\n===== RECORD SUMMARY =====");
+        System.out.println("Total Number of Students: "
+                           + records.size());
+    }
+
+    // MAIN METHOD
+    public static void main(String[] args) {
+
+        loadRecords();
+
+        int choice;
+
+        do {
+
+            System.out.println("\n================================");
+            System.out.println("  STUDENT RECORD MANAGEMENT");
+            System.out.println("================================");
+            System.out.println("1. Add New Record");
+            System.out.println("2. View Records");
+            System.out.println("3. Search Records");
+            System.out.println("4. Summary");
+            System.out.println("5. Exit");
+            System.out.println("================================");
+
+            System.out.print("Enter your choice: ");
+
+            try {
+                choice = Integer.parseInt(input.nextLine());
+
+                switch (choice) {
+
+                    case 1:
+                        addRecord();
+                        break;
+
+                    case 2:
+                        viewRecords();
+                        break;
+
+                    case 3:
+                        searchRecord();
+                        break;
+
+                    case 4:
+                        summary();
+                        break;
+
+                    case 5:
+                        saveRecords();
+                        System.out.println("Thank you for using the system!");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+
+            } catch (NumberFormatException e) {
+                choice = 0;
+                System.out.println("Please enter a valid number.");
+            }
+
+        } while (choice != 5);
+    }
+}
+
+
