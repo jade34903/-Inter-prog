@@ -1,0 +1,188 @@
+package jade;
+
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.io.*;
+
+/**
+ * Student Record Management System
+ * Allows users to add, view, search, and summarize student records,
+ * with persistent storage using a local text file.
+ */
+public class pep2 {
+
+    // Stores student records in memory during program execution
+    static ArrayList<String> records = new ArrayList<>();
+    
+    // Scanner object to read user input from the console
+    static Scanner input = new Scanner(System.in);
+    
+    // Name of the text file where records are saved and loaded from
+    static final String FILE_NAME = "records.txt";
+
+    /**
+     * Reads existing student records from the text file into the ArrayList
+     * when the program starts.
+     */
+    public static void loadRecords() {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME));
+            String line;
+            
+            // Read the file line by line until the end is reached
+            while ((line = reader.readLine()) != null) {
+                records.add(line);
+            }
+            reader.close();
+        } catch (IOException e) {
+            // Handles the case where the file does not exist yet (e.g., first run)
+            System.out.println("No existing records found.");
+        }
+    }
+
+    /**
+     * Writes all current student records from the ArrayList into the text file.
+     */
+    public static void saveRecords() {
+        try {
+            BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME));
+            
+            // Loop through each record and write it as a new line in the file
+            for (String record : records) {
+                writer.write(record);
+                writer.newLine();
+            }
+            writer.close();
+        } catch (IOException e) {
+            System.out.println("Error saving records.");
+        }
+    }
+
+    /**
+     * Prompts the user for student details, formats the data, adds it to the list,
+     * and immediately saves the updated list to the file.
+     */
+    public static void addRecord() {
+        System.out.print("Enter Student ID: ");
+        String id = input.nextLine();
+        
+        System.out.print("Enter Student Name: ");
+        String name = input.nextLine();
+        
+        System.out.print("Enter Course: ");
+        String course = input.nextLine();
+
+        // Combine fields into a single pipe-separated string
+        String record = id + " | " + name + " | " + course;
+        records.add(record);
+        
+        // Save immediately to prevent data loss
+        saveRecords();
+        System.out.println("\nRecord added successfully!");
+    }
+
+    /**
+     * Displays all student records currently stored in the list.
+     */
+    public static void viewRecords() {
+        System.out.println("\n===== STUDENT RECORDS =====");
+        
+        if (records.isEmpty()) {
+            System.out.println("No records available.");
+        } else {
+            for (String record : records) {
+                System.out.println(record);
+            }
+        }
+    }
+
+    /**
+     * Searches for a specific student record using their Student ID.
+     */
+    public static void searchRecord() {
+        System.out.print("Enter Student ID to search: ");
+        String searchID = input.nextLine();
+        boolean found = false;
+
+        for (String record : records) {
+            // Split the stored string back into separate fields using " | " as the delimiter
+            String[] data = record.split(" \\| ");
+            
+            // Compare the stored ID (index 0) with the user's search input (case-insensitive)
+            if (data[0].equalsIgnoreCase(searchID)) {
+                System.out.println("\nRecord Found!");
+                System.out.println("ID: " + data[0]);
+                System.out.println("Name: " + data[1]);
+                System.out.println("Course: " + data[2]);
+                found = true;
+                break; // Stop searching once a match is found
+            }
+        }
+
+        if (!found) {
+            System.out.println("Record not found.");
+        }
+    }
+
+    /**
+     * Displays the total count of student records currently in the system.
+     */
+    public static void summary() {
+        System.out.println("\n===== RECORD SUMMARY =====");
+        System.out.println("Total Number of Students: " + records.size());
+    }
+
+    /**
+     * Main entry point of the program. Displays the menu loop and routes user choices.
+     */
+    public static void main(String[] args) {
+        // Load saved records from the file before showing the menu
+        loadRecords();
+        int choice;
+
+        do {
+            // Display main menu options
+            System.out.println("\n================================");
+            System.out.println(" STUDENT RECORD MANAGEMENT");
+            System.out.println("================================");
+            System.out.println("1. Add New Record");
+            System.out.println("2. View Records");
+            System.out.println("3. Search Records");
+            System.out.println("4. Summary");
+            System.out.println("5. Exit");
+            System.out.println("================================");
+            System.out.print("Enter your choice: ");
+
+            try {
+                // Read input as a string and parse to integer to avoid scanner newline bugs
+                choice = Integer.parseInt(input.nextLine());
+
+                // Execute the corresponding method based on user selection
+                switch (choice) {
+                    case 1:
+                        addRecord();
+                        break;
+                    case 2:
+                        viewRecords();
+                        break;
+                    case 3:
+                        searchRecord();
+                        break;
+                    case 4:
+                        summary();
+                        break;
+                    case 5:
+                        saveRecords();
+                        System.out.println("Thank you for using the system!");
+                        break;
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+            } catch (NumberFormatException e) {
+                // Catch non-numeric inputs to prevent the program from crashing
+                choice = 0;
+                System.out.println("Please enter a valid number.");
+            }
+        } while (choice != 5); // Repeat menu until the user selects Exit (5)
+    }
+}
